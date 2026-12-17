@@ -1,11 +1,33 @@
 export const REPO_FULL_NAME = "cloud-itonami/app-itonami-cloud-itonami-isic-8411-electoral" as const;
 export const ONTOLOGY_RID = "ri.ontology.main.ontology.cloud-itonami-app-itonami-cloud-itonami-isic-841-v1" as const;
-export const ONTOLOGY_NAMESPACE = "cloud.itonami.electoraladministrationfilingreceipt" as const;
+export const ONTOLOGY_NAMESPACE = "cloud.itonami.isic8411electoral" as const;
 export const ONTOLOGY_API_NAME = "cloudItonamiAppItonamiCloudItonamiIsic8411Electo" as const;
-export const ONTOLOGY_DISPLAY_NAME = "Electoral Filing Receipt & Formal Review" as const;
-export const ONTOLOGY_SUMMARY = "Ontology for the receiving side of an election under ISIC Rev.5 8411: filing receipt, formal review, deficiency notice, and public register entry." as const;
-export const INTERFACE_API_NAME = "DomainGovernedArtifact" as const;
-export const SDK_PACKAGE_NAME = "@itonami/electoral-administration-filing-receipt-osdk/1" as const;
+export const ONTOLOGY_DISPLAY_NAME = "ISIC-8411 Canonical Taxonomy" as const;
+export const ONTOLOGY_SUMMARY = "ISIC-8411: cloud-itonami-isic-8411-electoral" as const;
+export const INTERFACE_API_NAME = "gov.DomainGovernedArtifact" as const;
+export const CROSS_ONTOLOGY_MODE = true as const;
+export const ONTOLOGY_VERIFICATION_STATE = "confirmed" as const;
+export const CANONICAL_PARENT_OBJECT = "oac.BunruiTaikeiScheme" as const;
+export const CANONICAL_PARENT_INTERFACE = "oac.SangyoKeizaiBunrui" as const;
+export const IMPORTED_ONTOLOGY_REFS = ["west-manifest.governance-core (gov.DomainGovernedArtifact, gov.RepositoryAnchor)","itonami.oac.keisan.shushu (oac.BunruiTaikeiScheme)"] as const;
+export const CROSS_ONTOLOGY_LINKS = [
+  {
+    "apiName": "isic8411ElectoralToRepositoryAnchor",
+    "fromObject": "Isic8411SchemeEntry",
+    "targetObject": "gov.RepositoryAnchor",
+    "targetOntology": "west-manifest.governance-core",
+    "foreignKey": "repositoryAnchorId"
+  },
+  {
+    "apiName": "isic8411ElectoralToCanonicalParent",
+    "fromObject": "Isic8411SchemeEntry",
+    "targetObject": "oac.BunruiTaikeiScheme",
+    "targetOntology": "itonami.oac.keisan.shushu",
+    "foreignKey": "canonicalTargetId"
+  }
+] as const;
+export const MD_DOCS_INDEXED = 8 as const;
+export const SDK_PACKAGE_NAME = "@itonami/isic-8411-electoral-osdk/1" as const;
 export const GREEN_CROSS_ADR = "ADR-2608130100" as const;
 export const CREDENTIAL_CARDS_ADR = "ADR-0093" as const;
 export const RESERVED_YATAVERSE_PORT = 8788 as const;
@@ -17,33 +39,23 @@ export const GOVERNANCE_STATUSES = ["admitted", "passed", "recorded", "blocked"]
 export type GovernanceStatus = (typeof GOVERNANCE_STATUSES)[number];
 
 export const OBJECT_TYPE_PRIMARY_KEYS = {
-  "FilingReceipt": "entityId",
-  "FormalReview": "entityId",
-  "DeficiencyNotice": "entityId",
-  "PublicRegisterEntry": "entityId",
-  "FilingCatalogEntry": "entityId",
-  "AuditLedgerRecord": "entityId"
+  "Isic8411SchemeEntry": "schemeEntryId",
+  "Isic8411ConceptNode": "conceptNodeId",
+  "Isic8411CrosswalkEdge": "crosswalkEdgeId",
+  "Isic8411Receipt": "receiptId"
 } as const;
 export const ACTION_BINDINGS = {
-  "acknowledge-filing-receipt": {
-    "objectType": "FilingReceipt",
-    "primaryKey": "entityId"
+  "confirm-taxonomy-scheme": {
+    "objectType": "Isic8411SchemeEntry",
+    "primaryKey": "schemeEntryId"
   },
-  "initiate-formal-review": {
-    "objectType": "FormalReview",
-    "primaryKey": "entityId"
+  "register-concept-node": {
+    "objectType": "Isic8411ConceptNode",
+    "primaryKey": "conceptNodeId"
   },
-  "issue-deficiency-notice": {
-    "objectType": "DeficiencyNotice",
-    "primaryKey": "entityId"
-  },
-  "register-public-entry": {
-    "objectType": "PublicRegisterEntry",
-    "primaryKey": "entityId"
-  },
-  "append-audit-ledger-event": {
-    "objectType": "AuditLedgerRecord",
-    "primaryKey": "entityId"
+  "record-crosswalk-edge": {
+    "objectType": "Isic8411CrosswalkEdge",
+    "primaryKey": "crosswalkEdgeId"
   }
 } as const;
 export type ActionApiName = keyof typeof ACTION_BINDINGS;

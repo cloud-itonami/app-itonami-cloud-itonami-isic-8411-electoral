@@ -1,9 +1,7 @@
 import type { PropertyDef as $PropertyDef } from '@osdk/client';
 import { $osdkMetadata } from '../../OntologyMetadata.js';
 import type { $ExpectedClientVersion } from '../../OntologyMetadata.js';
-import type { FilingReceipt } from './FilingReceipt.js';
-import type { DeficiencyNotice } from './DeficiencyNotice.js';
-import type { PublicRegisterEntry } from './PublicRegisterEntry.js';
+import type { Isic8411ConceptNode } from './Isic8411ConceptNode.js';
 import type {
   PropertyKeys as $PropertyKeys,
   ObjectTypeDefinition as $ObjectTypeDefinition,
@@ -17,34 +15,40 @@ import type {
   SingleLinkAccessor as $SingleLinkAccessor,
 } from '@osdk/client';
 
-export namespace FormalReview {
+export namespace Isic8411CrosswalkEdge {
   export type PropertyKeys =
-    | 'complianceScore'
+    | 'canonicalTargetId'
+    | 'conceptNodeId'
     | 'createdAt'
+    | 'crosswalkEdgeId'
     | 'egressPermitted'
-    | 'entityId'
     | 'executionMode'
     | 'governanceStatus'
-    | 'reviewCompletedAt'
-    | 'reviewerId'
-    | 'reviewOutcome'
-    | 'reviewStartedAt'
+    | 'mappingRelation'
+    | 'ontologyVerificationState'
+    | 'repositoryAnchorId'
+    | 'targetConceptCode'
+    | 'targetSchemeCode'
     | 'updatedAt'
     | 'validationDigest';
 
   export interface Links {
-    readonly deficiencyNotices: DeficiencyNotice.ObjectSet;
-    readonly filingReceipt: $SingleLinkAccessor<FilingReceipt>;
-    readonly registerEntries: PublicRegisterEntry.ObjectSet;
+    readonly sourceConcept: $SingleLinkAccessor<Isic8411ConceptNode>;
   }
 
   export interface Props {
     /**
      *   property status: active
      *
-     *   display name: 'ComplianceScore'
+     *   display name: 'CanonicalTargetId'
      */
-    readonly complianceScore: $PropType['double'] | undefined;
+    readonly canonicalTargetId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'ConceptNodeId'
+     */
+    readonly conceptNodeId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -54,15 +58,15 @@ export namespace FormalReview {
     /**
      *   property status: active
      *
-     *   display name: 'EgressPermitted'
+     *   display name: 'CrosswalkEdgeId'
      */
-    readonly egressPermitted: $PropType['boolean'] | undefined;
+    readonly crosswalkEdgeId: $PropType['string'];
     /**
      *   property status: active
      *
-     *   display name: 'EntityId'
+     *   display name: 'EgressPermitted'
      */
-    readonly entityId: $PropType['string'];
+    readonly egressPermitted: $PropType['boolean'] | undefined;
     /**
      *   property status: active
      *
@@ -78,27 +82,33 @@ export namespace FormalReview {
     /**
      *   property status: active
      *
-     *   display name: 'ReviewCompletedAt'
+     *   display name: 'MappingRelation'
      */
-    readonly reviewCompletedAt: $PropType['timestamp'] | undefined;
+    readonly mappingRelation: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'ReviewerId'
+     *   display name: 'OntologyVerificationState'
      */
-    readonly reviewerId: $PropType['string'] | undefined;
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'ReviewOutcome'
+     *   display name: 'RepositoryAnchorId'
      */
-    readonly reviewOutcome: $PropType['string'] | undefined;
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'ReviewStartedAt'
+     *   display name: 'TargetConceptCode'
      */
-    readonly reviewStartedAt: $PropType['timestamp'] | undefined;
+    readonly targetConceptCode: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'TargetSchemeCode'
+     */
+    readonly targetSchemeCode: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -114,35 +124,35 @@ export namespace FormalReview {
   }
   export type StrictProps = Props;
 
-  export interface ObjectSet extends $ObjectSet<FormalReview, FormalReview.ObjectSet> {}
+  export interface ObjectSet extends $ObjectSet<Isic8411CrosswalkEdge, Isic8411CrosswalkEdge.ObjectSet> {}
 
   export type OsdkInstance<
     OPTIONS extends never | '$rid' = never,
-    K extends keyof FormalReview.Props = keyof FormalReview.Props,
-  > = $Osdk.Instance<FormalReview, OPTIONS, K>;
+    K extends keyof Isic8411CrosswalkEdge.Props = keyof Isic8411CrosswalkEdge.Props,
+  > = $Osdk.Instance<Isic8411CrosswalkEdge, OPTIONS, K>;
 
   /** @deprecated use OsdkInstance */
   export type OsdkObject<
     OPTIONS extends never | '$rid' = never,
-    K extends keyof FormalReview.Props = keyof FormalReview.Props,
+    K extends keyof Isic8411CrosswalkEdge.Props = keyof Isic8411CrosswalkEdge.Props,
   > = OsdkInstance<OPTIONS, K>;
 }
 
-export interface FormalReview extends $ObjectTypeDefinition {
+export interface Isic8411CrosswalkEdge extends $ObjectTypeDefinition {
   osdkMetadata: typeof $osdkMetadata;
   type: 'object';
-  apiName: 'FormalReview';
-  primaryKeyApiName: 'entityId';
+  apiName: 'Isic8411CrosswalkEdge';
+  primaryKeyApiName: 'crosswalkEdgeId';
   primaryKeyType: 'string';
   __DefinitionMetadata?: {
-    objectSet: FormalReview.ObjectSet;
-    props: FormalReview.Props;
-    linksType: FormalReview.Links;
-    strictProps: FormalReview.StrictProps;
-    requiredProps: 'entityId';
-    apiName: 'FormalReview';
-    description: 'The structured review process applied to a received filing, covering completeness, timeliness, and regulatory compliance.';
-    displayName: 'Formal Review';
+    objectSet: Isic8411CrosswalkEdge.ObjectSet;
+    props: Isic8411CrosswalkEdge.Props;
+    linksType: Isic8411CrosswalkEdge.Links;
+    strictProps: Isic8411CrosswalkEdge.StrictProps;
+    requiredProps: 'crosswalkEdgeId';
+    apiName: 'Isic8411CrosswalkEdge';
+    description: 'Deterministic typed crosswalk link connecting ISIC-8411 concepts to external registries.';
+    displayName: 'ISIC-8411 Crosswalk Edge';
     icon: {
       type: 'blueprint';
       color: '#2D72D2';
@@ -150,26 +160,30 @@ export interface FormalReview extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      deficiencyNotices: $ObjectMetadata.Link<DeficiencyNotice, true>;
-      filingReceipt: $ObjectMetadata.Link<FilingReceipt, false>;
-      registerEntries: $ObjectMetadata.Link<PublicRegisterEntry, true>;
+      sourceConcept: $ObjectMetadata.Link<Isic8411ConceptNode, false>;
     };
     pluralDisplayName: '';
-    primaryKeyApiName: 'entityId';
+    primaryKeyApiName: 'crosswalkEdgeId';
     primaryKeyType: 'string';
     properties: {
       /**
        *   property status: active
        *
-       *   display name: 'ComplianceScore'
+       *   display name: 'CanonicalTargetId'
        */
-      complianceScore: $PropertyDef<'double', 'nullable', 'single'>;
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'ConceptNodeId'
+       */
+      conceptNodeId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -179,15 +193,15 @@ export interface FormalReview extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'EgressPermitted'
+       *   display name: 'CrosswalkEdgeId'
        */
-      egressPermitted: $PropertyDef<'boolean', 'nullable', 'single'>;
+      crosswalkEdgeId: $PropertyDef<'string', 'non-nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'EntityId'
+       *   display name: 'EgressPermitted'
        */
-      entityId: $PropertyDef<'string', 'non-nullable', 'single'>;
+      egressPermitted: $PropertyDef<'boolean', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -203,27 +217,33 @@ export interface FormalReview extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'ReviewCompletedAt'
+       *   display name: 'MappingRelation'
        */
-      reviewCompletedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      mappingRelation: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'ReviewerId'
+       *   display name: 'OntologyVerificationState'
        */
-      reviewerId: $PropertyDef<'string', 'nullable', 'single'>;
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'ReviewOutcome'
+       *   display name: 'RepositoryAnchorId'
        */
-      reviewOutcome: $PropertyDef<'string', 'nullable', 'single'>;
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'ReviewStartedAt'
+       *   display name: 'TargetConceptCode'
        */
-      reviewStartedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      targetConceptCode: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'TargetSchemeCode'
+       */
+      targetSchemeCode: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -237,21 +257,21 @@ export interface FormalReview extends $ObjectTypeDefinition {
        */
       validationDigest: $PropertyDef<'string', 'nullable', 'single'>;
     };
-    rid: 'ri.FormalReview';
+    rid: 'ri.Isic8411CrosswalkEdge';
     status: 'ACTIVE';
-    titleProperty: 'entityId';
+    titleProperty: 'crosswalkEdgeId';
     type: 'object';
     visibility: undefined;
   };
 }
 
-export const FormalReview = {
+export const Isic8411CrosswalkEdge = {
   type: 'object',
-  apiName: 'FormalReview',
+  apiName: 'Isic8411CrosswalkEdge',
   osdkMetadata: $osdkMetadata,
-  primaryKeyApiName: 'entityId',
+  primaryKeyApiName: 'crosswalkEdgeId',
   primaryKeyType: 'string',
   internalDoNotUseMetadata: {
-    rid: 'ri.FormalReview',
+    rid: 'ri.Isic8411CrosswalkEdge',
   },
-} satisfies FormalReview & { internalDoNotUseMetadata: { rid: string } } as FormalReview;
+} satisfies Isic8411CrosswalkEdge & { internalDoNotUseMetadata: { rid: string } } as Isic8411CrosswalkEdge;

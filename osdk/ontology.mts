@@ -1,7 +1,12 @@
 import {
+  type InterfaceType,
+  type ObjectType,
+  OntologyEntityTypeEnum,
   defineCreateObjectAction,
   defineLink,
   defineObject,
+  importOntologyEntity,
+  importSharedPropertyType,
 } from "@osdk/maker";
 
 const str = () => ({ type: "string" as const });
@@ -29,288 +34,327 @@ const reqChoice = (values: readonly string[]) => ({
   allowedValues: oneOf(values),
 });
 
-// Governance shell: west-manifest gov/DomainGovernedArtifact from ./governance-core.mts (codex:awai-network-oac-wave4),
-// instead of a per-repository copy.
-import {
-  domainGovernedArtifact,
-  governedInterfaceMapping,
-  sptEgressPermitted,
-  sptExecutionMode,
-  sptGovernanceStatus,
-  sptValidationDigest,
-} from "./governance-core.mts";
+// Canonical SharedPropertyTypes imported from com-junkawasaki/west-manifest governance-core (zero local duplication)
+export const sptValidationDigest = importSharedPropertyType({
+  apiName: "validationDigest",
+  packageName: "gov",
+  typeHint: "string",
+});
+export const sptExecutionMode = importSharedPropertyType({
+  apiName: "executionMode",
+  packageName: "gov",
+  typeHint: "string",
+});
+export const sptEgressPermitted = importSharedPropertyType({
+  apiName: "egressPermitted",
+  packageName: "gov",
+  typeHint: "boolean",
+});
+export const sptGovernanceStatus = importSharedPropertyType({
+  apiName: "governanceStatus",
+  packageName: "gov",
+  typeHint: "string",
+});
 
-export { domainGovernedArtifact, sptEgressPermitted, sptExecutionMode, sptGovernanceStatus, sptValidationDigest };
+// Canonical InterfaceType imported from west-manifest.governance-core
+export const extDomainGovernedArtifact = {
+  __type: OntologyEntityTypeEnum.INTERFACE_TYPE,
+  apiName: "gov.DomainGovernedArtifact",
+  displayMetadata: {
+    displayName: "DomainGovernedArtifact",
+    description: "Canonical governed artifact interface imported from west-manifest governance-core.",
+  },
+  status: { type: "active" as const },
+  extendsInterfaces: [],
+  links: [],
+  propertiesV2: {
+    "gov.validationDigest": { required: true, sharedPropertyType: sptValidationDigest },
+    "gov.executionMode": { required: true, sharedPropertyType: sptExecutionMode },
+    "gov.egressPermitted": { required: true, sharedPropertyType: sptEgressPermitted },
+    "gov.governanceStatus": { required: true, sharedPropertyType: sptGovernanceStatus },
+  },
+  propertiesV3: {
+    "gov.validationDigest": { required: true, sharedPropertyType: sptValidationDigest },
+    "gov.executionMode": { required: true, sharedPropertyType: sptExecutionMode },
+    "gov.egressPermitted": { required: true, sharedPropertyType: sptEgressPermitted },
+    "gov.governanceStatus": { required: true, sharedPropertyType: sptGovernanceStatus },
+  },
+} as const;
+importOntologyEntity(extDomainGovernedArtifact as unknown as Parameters<typeof importOntologyEntity>[0]);
 
-const interfaceMapping = governedInterfaceMapping;
+// Canonical parent ObjectTypes imported for cross-ontology defineLink
+export const extRepositoryAnchor = {
+  __type: OntologyEntityTypeEnum.OBJECT_TYPE,
+  apiName: "gov.RepositoryAnchor",
+  displayName: "Repository Anchor",
+  pluralDisplayName: "Repository Anchors",
+  primaryKeyPropertyApiName: "repoId",
+  titlePropertyApiName: "repoId",
+  properties: [
+    { apiName: "repoId", type: "string", displayName: "Repository ID" },
+    { apiName: "org", type: "string", displayName: "Owned Organization" },
+    { apiName: "verificationState", type: "string", displayName: "Verification State" },
+  ],
+} as const;
+importOntologyEntity(extRepositoryAnchor as unknown as Parameters<typeof importOntologyEntity>[0]);
 
-export const objFilingReceipt = defineObject({
-  apiName: "FilingReceipt",
-  displayName: "Filing Receipt",
-  pluralDisplayName: "Filing Receipts",
-  description: "A received filing document from a political organization, timestamped and acknowledged by the electoral authority.",
-  primaryKeyPropertyApiName: "entityId",
-  titlePropertyApiName: "entityId",
+export const extCanonicalParent = {
+  __type: OntologyEntityTypeEnum.OBJECT_TYPE,
+  apiName: "oac.BunruiTaikeiScheme",
+  displayName: "Bunrui Taikei Scheme",
+  pluralDisplayName: "Bunrui Taikei Schemes",
+  primaryKeyPropertyApiName: "schemeId",
+  titlePropertyApiName: "schemeId",
+  properties: [
+    { apiName: "schemeId", type: "string", displayName: "Canonical Parent ID" },
+    { apiName: "canonicalCode", type: "string", displayName: "Canonical Code" },
+  ],
+} as const;
+importOntologyEntity(extCanonicalParent as unknown as Parameters<typeof importOntologyEntity>[0]);
+
+const interfaceMapping = [
+  {
+    implements: extDomainGovernedArtifact as unknown as InterfaceType,
+    propertyMapping: [
+      { interfaceProperty: "gov.validationDigest", mapsTo: "validationDigest" },
+      { interfaceProperty: "gov.executionMode", mapsTo: "executionMode" },
+      { interfaceProperty: "gov.egressPermitted", mapsTo: "egressPermitted" },
+      { interfaceProperty: "gov.governanceStatus", mapsTo: "governanceStatus" },
+    ],
+  },
+];
+
+export const objIsic8411SchemeEntry = defineObject({
+  apiName: "Isic8411SchemeEntry",
+  displayName: "ISIC-8411 Scheme Entry",
+  pluralDisplayName: "ISIC-8411 Scheme Entrys",
+  description: "Confirmed canonical scheme entry aligned to oac.BunruiTaikeiScheme (ISIC-8411).",
+  primaryKeyPropertyApiName: "schemeEntryId",
+  titlePropertyApiName: "schemeEntryId",
   implementsInterfaces: interfaceMapping,
   properties: {
-    entityId: str(),
-    filingReference: str(),
-    receivedAt: ts(),
-    jurisdictionCode: str(),
-    documentCount: int(),
-    isComplete: bool(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
+    schemeEntryId: str(),
+    schemeCode: str(),
+    canonicalParentScheme: str(),
+    codebookDigest: str(),
+    revisionLabel: str(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
     createdAt: ts(),
     updatedAt: ts(),
   },
 });
 
-export const objFormalReview = defineObject({
-  apiName: "FormalReview",
-  displayName: "Formal Review",
-  pluralDisplayName: "Formal Reviews",
-  description: "The structured review process applied to a received filing, covering completeness, timeliness, and regulatory compliance.",
-  primaryKeyPropertyApiName: "entityId",
-  titlePropertyApiName: "entityId",
+export const objIsic8411ConceptNode = defineObject({
+  apiName: "Isic8411ConceptNode",
+  displayName: "ISIC-8411 Concept Node",
+  pluralDisplayName: "ISIC-8411 Concept Nodes",
+  description: "Deterministic classification node implementing oac.SangyoKeizaiBunrui.",
+  primaryKeyPropertyApiName: "conceptNodeId",
+  titlePropertyApiName: "conceptNodeId",
   implementsInterfaces: interfaceMapping,
   properties: {
-    entityId: str(),
-    reviewStartedAt: ts(),
-    reviewCompletedAt: ts(),
-    reviewOutcome: str(),
-    complianceScore: dbl(),
-    reviewerId: str(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
+    conceptNodeId: str(),
+    classificationCode: str(),
+    canonicalLabel: str(),
+    hierarchyDepth: int(),
+    parentConceptCode: str(),
+    schemeEntryId: str(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
     createdAt: ts(),
     updatedAt: ts(),
   },
 });
 
-export const objDeficiencyNotice = defineObject({
-  apiName: "DeficiencyNotice",
-  displayName: "Deficiency Notice",
-  pluralDisplayName: "Deficiency Notices",
-  description: "A formal notice issued to a submitting organization identifying gaps or defects in a filing.",
-  primaryKeyPropertyApiName: "entityId",
-  titlePropertyApiName: "entityId",
+export const objIsic8411CrosswalkEdge = defineObject({
+  apiName: "Isic8411CrosswalkEdge",
+  displayName: "ISIC-8411 Crosswalk Edge",
+  pluralDisplayName: "ISIC-8411 Crosswalk Edges",
+  description: "Deterministic typed crosswalk link connecting ISIC-8411 concepts to external registries.",
+  primaryKeyPropertyApiName: "crosswalkEdgeId",
+  titlePropertyApiName: "crosswalkEdgeId",
   implementsInterfaces: interfaceMapping,
   properties: {
-    entityId: str(),
-    noticeIssuedAt: ts(),
-    deficiencyType: str(),
-    remediationDeadline: ts(),
-    isCured: bool(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
+    crosswalkEdgeId: str(),
+    targetSchemeCode: str(),
+    targetConceptCode: str(),
+    mappingRelation: str(),
+    conceptNodeId: str(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
     createdAt: ts(),
     updatedAt: ts(),
   },
 });
 
-export const objPublicRegisterEntry = defineObject({
-  apiName: "PublicRegisterEntry",
-  displayName: "Public Register Entry",
-  pluralDisplayName: "Public Register Entrys",
-  description: "An entry in the public electoral register recording a completed and accepted filing.",
-  primaryKeyPropertyApiName: "entityId",
-  titlePropertyApiName: "entityId",
+export const objIsic8411Receipt = defineObject({
+  apiName: "Isic8411Receipt",
+  displayName: "ISIC-8411 Yataverse Receipt",
+  pluralDisplayName: "ISIC-8411 Yataverse Receipts",
+  description: "Content-addressed CARv2 / B2 persistence receipt for ISIC-8411.",
+  primaryKeyPropertyApiName: "receiptId",
+  titlePropertyApiName: "receiptId",
   implementsInterfaces: interfaceMapping,
   properties: {
-    entityId: str(),
-    registeredAt: ts(),
-    registerStatus: str(),
-    publicationUrl: str(),
-    auditTrailHash: str(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
+    receiptId: str(),
+    rootCid: str(),
+    storageBackend: str(),
+    verifiedAt: ts(),
+    schemeEntryId: str(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
     createdAt: ts(),
     updatedAt: ts(),
   },
 });
 
-export const objFilingCatalogEntry = defineObject({
-  apiName: "FilingCatalogEntry",
-  displayName: "Filing Catalog Entry",
-  pluralDisplayName: "Filing Catalog Entrys",
-  description: "A single row in the shared senkyo filing catalog defining what must be received, by whom, and by when.",
-  primaryKeyPropertyApiName: "entityId",
-  titlePropertyApiName: "entityId",
-  implementsInterfaces: interfaceMapping,
-  properties: {
-    entityId: str(),
-    catalogCode: str(),
-    requiredDocuments: str(),
-    deadlineDays: int(),
-    isMandatory: bool(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
-    createdAt: ts(),
-    updatedAt: ts(),
-  },
-});
-
-export const objAuditLedgerRecord = defineObject({
-  apiName: "AuditLedgerRecord",
-  displayName: "Audit Ledger Record",
-  pluralDisplayName: "Audit Ledger Records",
-  description: "An immutable, append-only record in the audit ledger capturing state transitions and actions taken on filings.",
-  primaryKeyPropertyApiName: "entityId",
-  titlePropertyApiName: "entityId",
-  implementsInterfaces: interfaceMapping,
-  properties: {
-    entityId: str(),
-    eventTimestamp: ts(),
-    eventType: str(),
-    actorId: str(),
-    previousState: str(),
-    newState: str(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
-    createdAt: ts(),
-    updatedAt: ts(),
-  },
-});
-
-export const linkFilingReceiptHasFormalReview = defineLink({
-  apiName: "filingReceiptHasFormalReview",
+export const linkSchemeToConceptNodes = defineLink({
+  apiName: "schemeToConceptNodes",
   one: {
-    object: objFilingReceipt,
+    object: objIsic8411SchemeEntry,
     metadata: {
-      apiName: "formalReviews",
-      displayName: "formalReviews",
-      pluralDisplayName: "formalReviews",
+      apiName: "conceptNodes",
+      displayName: "conceptNodes",
+      pluralDisplayName: "conceptNodes",
       visibility: "NORMAL",
     },
   },
   toMany: {
-    object: objFormalReview,
+    object: objIsic8411ConceptNode,
     metadata: {
-      apiName: "filingReceipt",
-      displayName: "filingReceipt",
-      pluralDisplayName: "filingReceipt",
+      apiName: "schemeEntry",
+      displayName: "schemeEntry",
+      pluralDisplayName: "schemeEntry",
       visibility: "NORMAL",
     },
   },
-  manyForeignKeyProperty: "entityId",
+  manyForeignKeyProperty: "schemeEntryId",
 });
 
-export const linkFormalReviewGeneratedDeficiencyNotice = defineLink({
-  apiName: "formalReviewGeneratedDeficiencyNotice",
+export const linkConceptToCrosswalkEdges = defineLink({
+  apiName: "conceptToCrosswalkEdges",
   one: {
-    object: objFormalReview,
+    object: objIsic8411ConceptNode,
     metadata: {
-      apiName: "deficiencyNotices",
-      displayName: "deficiencyNotices",
-      pluralDisplayName: "deficiencyNotices",
+      apiName: "crosswalkEdges",
+      displayName: "crosswalkEdges",
+      pluralDisplayName: "crosswalkEdges",
       visibility: "NORMAL",
     },
   },
   toMany: {
-    object: objDeficiencyNotice,
+    object: objIsic8411CrosswalkEdge,
     metadata: {
-      apiName: "formalReview",
-      displayName: "formalReview",
-      pluralDisplayName: "formalReview",
+      apiName: "sourceConcept",
+      displayName: "sourceConcept",
+      pluralDisplayName: "sourceConcept",
       visibility: "NORMAL",
     },
   },
-  manyForeignKeyProperty: "entityId",
+  manyForeignKeyProperty: "conceptNodeId",
 });
 
-export const linkFormalReviewProducedRegisterEntry = defineLink({
-  apiName: "formalReviewProducedRegisterEntry",
+export const linkSchemeToReceipts = defineLink({
+  apiName: "schemeToReceipts",
   one: {
-    object: objFormalReview,
+    object: objIsic8411SchemeEntry,
     metadata: {
-      apiName: "registerEntries",
-      displayName: "registerEntries",
-      pluralDisplayName: "registerEntries",
+      apiName: "persistenceReceipts",
+      displayName: "persistenceReceipts",
+      pluralDisplayName: "persistenceReceipts",
       visibility: "NORMAL",
     },
   },
   toMany: {
-    object: objPublicRegisterEntry,
+    object: objIsic8411Receipt,
     metadata: {
-      apiName: "formalReview",
-      displayName: "formalReview",
-      pluralDisplayName: "formalReview",
+      apiName: "schemeEntry",
+      displayName: "schemeEntry",
+      pluralDisplayName: "schemeEntry",
       visibility: "NORMAL",
     },
   },
-  manyForeignKeyProperty: "entityId",
+  manyForeignKeyProperty: "schemeEntryId",
 });
 
-export const linkFilingCatalogEntryGovernsFilingReceipt = defineLink({
-  apiName: "filingCatalogEntryGovernsFilingReceipt",
+export const linkToRepositoryAnchor = defineLink({
+  apiName: "isic8411ElectoralToRepositoryAnchor",
   one: {
-    object: objFilingCatalogEntry,
+    object: extRepositoryAnchor as unknown as ObjectType,
     metadata: {
-      apiName: "filingReceipts",
-      displayName: "filingReceipts",
-      pluralDisplayName: "filingReceipts",
+      apiName: "isic8411ElectoralGovernedRecords",
+      displayName: "isic8411ElectoralGovernedRecords",
+      pluralDisplayName: "isic8411ElectoralGovernedRecords",
       visibility: "NORMAL",
     },
   },
   toMany: {
-    object: objFilingReceipt,
+    object: objIsic8411SchemeEntry,
     metadata: {
-      apiName: "filingCatalogEntry",
-      displayName: "filingCatalogEntry",
-      pluralDisplayName: "filingCatalogEntry",
+      apiName: "repositoryAnchor",
+      displayName: "repositoryAnchor",
+      pluralDisplayName: "repositoryAnchor",
       visibility: "NORMAL",
     },
   },
-  manyForeignKeyProperty: "entityId",
+  manyForeignKeyProperty: "repositoryAnchorId",
 });
 
-export const linkAuditLedgerRecordTracksFilingReceipt = defineLink({
-  apiName: "auditLedgerRecordTracksFilingReceipt",
+export const linkToCanonicalParent = defineLink({
+  apiName: "isic8411ElectoralToCanonicalParent",
   one: {
-    object: objAuditLedgerRecord,
+    object: extCanonicalParent as unknown as ObjectType,
     metadata: {
-      apiName: "filingReceipts",
-      displayName: "filingReceipts",
-      pluralDisplayName: "filingReceipts",
+      apiName: "isic8411ElectoralSchemeItems",
+      displayName: "isic8411ElectoralSchemeItems",
+      pluralDisplayName: "isic8411ElectoralSchemeItems",
       visibility: "NORMAL",
     },
   },
   toMany: {
-    object: objFilingReceipt,
+    object: objIsic8411SchemeEntry,
     metadata: {
-      apiName: "auditLedgerRecord",
-      displayName: "auditLedgerRecord",
-      pluralDisplayName: "auditLedgerRecord",
+      apiName: "canonicalScheme",
+      displayName: "canonicalScheme",
+      pluralDisplayName: "canonicalScheme",
       visibility: "NORMAL",
     },
   },
-  manyForeignKeyProperty: "entityId",
+  manyForeignKeyProperty: "canonicalTargetId",
 });
 
-export const actionAcknowledgeFilingReceipt = defineCreateObjectAction({
-  objectType: objFilingReceipt,
-  apiName: "acknowledge-filing-receipt",
-  displayName: "Acknowledge Filing Receipt",
-  description: "Marks a newly received filing as acknowledged and triggers formal review scheduling.",
+export const actionConfirmTaxonomyScheme = defineCreateObjectAction({
+  objectType: objIsic8411SchemeEntry,
+  apiName: "confirm-taxonomy-scheme",
+  displayName: "Confirm Taxonomy Scheme",
+  description: "Confirm ISIC-8411 scheme linkage to itonami .kotoba with VALIDATE_ONLY dry-run.",
   status: "active",
   parameterConfiguration: {
-    entityId: reqStr(),
-    filingReference: reqStr(),
-    receivedAt: reqTs(),
-    jurisdictionCode: reqStr(),
+    schemeEntryId: reqStr(),
+    schemeCode: reqStr(),
+    canonicalParentScheme: reqStr(),
+    codebookDigest: reqStr(),
     egressPermitted: reqBool(),
     executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
     validationDigest: reqStr(),
@@ -319,17 +363,17 @@ export const actionAcknowledgeFilingReceipt = defineCreateObjectAction({
   },
 });
 
-export const actionInitiateFormalReview = defineCreateObjectAction({
-  objectType: objFormalReview,
-  apiName: "initiate-formal-review",
-  displayName: "Initiate Formal Review",
-  description: "Creates a formal review record and begins automated compliance checks against the senkyo catalog.",
+export const actionRegisterConceptNode = defineCreateObjectAction({
+  objectType: objIsic8411ConceptNode,
+  apiName: "register-concept-node",
+  displayName: "Register Concept Node",
+  description: "Deterministically register a ISIC-8411 concept node from the official codebook.",
   status: "active",
   parameterConfiguration: {
-    entityId: reqStr(),
-    reviewStartedAt: reqTs(),
-    reviewCompletedAt: reqTs(),
-    reviewOutcome: reqStr(),
+    conceptNodeId: reqStr(),
+    classificationCode: reqStr(),
+    canonicalLabel: reqStr(),
+    hierarchyDepth: reqInt(),
     egressPermitted: reqBool(),
     executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
     validationDigest: reqStr(),
@@ -338,55 +382,17 @@ export const actionInitiateFormalReview = defineCreateObjectAction({
   },
 });
 
-export const actionIssueDeficiencyNotice = defineCreateObjectAction({
-  objectType: objDeficiencyNotice,
-  apiName: "issue-deficiency-notice",
-  displayName: "Issue Deficiency Notice",
-  description: "Issues a formal deficiency notice to the submitting organization with a remediation deadline.",
+export const actionRecordCrosswalkEdge = defineCreateObjectAction({
+  objectType: objIsic8411CrosswalkEdge,
+  apiName: "record-crosswalk-edge",
+  displayName: "Record Crosswalk Edge",
+  description: "Record a verified crosswalk edge from ISIC-8411.",
   status: "active",
   parameterConfiguration: {
-    entityId: reqStr(),
-    noticeIssuedAt: reqTs(),
-    deficiencyType: reqStr(),
-    remediationDeadline: reqTs(),
-    egressPermitted: reqBool(),
-    executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
-    validationDigest: reqStr(),
-    governanceStatus: reqChoice(["admitted", "passed", "recorded", "blocked"]),
-    createdAt: reqTs(),
-  },
-});
-
-export const actionRegisterPublicEntry = defineCreateObjectAction({
-  objectType: objPublicRegisterEntry,
-  apiName: "register-public-entry",
-  displayName: "Register Public Entry",
-  description: "Adds a completed and accepted filing to the public electoral register with audit trail hash.",
-  status: "active",
-  parameterConfiguration: {
-    entityId: reqStr(),
-    registeredAt: reqTs(),
-    registerStatus: reqStr(),
-    publicationUrl: reqStr(),
-    egressPermitted: reqBool(),
-    executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
-    validationDigest: reqStr(),
-    governanceStatus: reqChoice(["admitted", "passed", "recorded", "blocked"]),
-    createdAt: reqTs(),
-  },
-});
-
-export const actionAppendAuditLedgerEvent = defineCreateObjectAction({
-  objectType: objAuditLedgerRecord,
-  apiName: "append-audit-ledger-event",
-  displayName: "Append Audit Ledger Event",
-  description: "Appends an immutable event to the audit ledger capturing a state transition.",
-  status: "active",
-  parameterConfiguration: {
-    entityId: reqStr(),
-    eventTimestamp: reqTs(),
-    eventType: reqStr(),
-    actorId: reqStr(),
+    crosswalkEdgeId: reqStr(),
+    targetSchemeCode: reqStr(),
+    targetConceptCode: reqStr(),
+    mappingRelation: reqStr(),
     egressPermitted: reqBool(),
     executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
     validationDigest: reqStr(),
